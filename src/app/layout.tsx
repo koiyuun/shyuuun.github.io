@@ -29,6 +29,13 @@ const allo = localFont({
   variable: "--font-allo",
 });
 
+const socialImage = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Frederick Vigilia, Software Developer in Manila, Philippines",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -61,16 +68,14 @@ export const metadata: Metadata = {
     description:
       "Full stack developer based in Manila, Philippines. Building mobile and web apps with React, Next.js, and Flutter.",
     siteName: "Frederick Vigilia",
-    images: [
-      { url: "/me.jpg", width: 1200, height: 630, alt: "Frederick Vigilia" },
-    ],
+    images: [socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Frederick Vigilia — Software Developer",
     description:
       "Full stack developer based in Manila, Philippines. Building mobile and web apps.",
-    images: ["/me.jpg"],
+    images: [socialImage],
   },
   robots: {
     index: true,
