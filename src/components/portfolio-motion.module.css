@@ -1,0 +1,105 @@
+.sticker {
+  filter: drop-shadow(0 2px 2px #0003);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sticker {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sticker:active {
+    cursor: grabbing;
+    filter: drop-shadow(0 10px 12px #0004);
+  }
+
+  .tile, .image {
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  .tile {
+    transition: scale 400ms var(--spring), rotate 400ms var(--spring);
+  }
+
+  .image {
+    translate: 0 10px;
+    transition: translate 450ms var(--spring);
+  }
+
+  .tile:not(:disabled):is(:focus-within, :focus-visible),
+  a:focus-visible > .tile {
+    scale: 1.015;
+    rotate: var(--tile-tilt, -.6deg);
+  }
+
+  .tile:focus-within .image,
+  a:focus-visible > .tile .image {
+    translate: 0;
+  }
+
+  @media (hover: hover) {
+    .tile:not(:disabled):hover {
+      scale: 1.015;
+      rotate: var(--tile-tilt, -.6deg);
+    }
+
+    .tile:hover .image {
+      translate: 0;
+    }
+  }
+
+  .entrance > *,
+  .introActions .tile {
+    --pop-scale: .8;
+    --pop-delay: 140ms;
+  }
+
+  :global(html[data-home-entrance]) :is(.entrance > *, .introActions .tile) {
+    animation: arrive 420ms cubic-bezier(.34, 1.56, .64, 1) var(--pop-delay) backwards;
+  }
+
+  :global(html[data-home-entrance]) .entrance > :nth-child(2) {
+    animation-delay: calc(var(--pop-delay) + 55ms);
+  }
+
+  :global(html[data-home-entrance]) .entrance > :nth-child(3) {
+    animation-delay: calc(var(--pop-delay) + 110ms);
+  }
+
+  .introActions .tile {
+    --pop-scale: .15;
+    --pop-delay: 30ms;
+  }
+
+  :global(html[data-home-entrance]) .introActions > .tile {
+    animation-delay: calc(var(--pop-delay) + 55ms);
+  }
+
+  :global(html[data-home-entrance]) .introCopy {
+    animation: revealCopy 300ms ease-out backwards;
+  }
+
+  :global(html[data-home-intro]) :is(.entrance > *, .introActions .tile, .introCopy) {
+    visibility: hidden;
+  }
+
+  :global(html[data-home-entrance]) :is(.entrance:focus-within > *, .introCopy:focus-within, .introActions:focus-within .tile) {
+    animation: none;
+  }
+}
+
+@keyframes revealCopy {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(var(--pop-scale));
+  }
+  65% {
+    opacity: 1;
+  }
+}

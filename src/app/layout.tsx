@@ -1,23 +1,32 @@
 import type { Metadata } from "next";
-import { Inconsolata, Ubuntu } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import { SoundProvider } from "@/components/providers/sound-provider";
 import "./globals.css";
 import { SITE_URL } from "@/constants";
-import MouseEffects from "@/components/mouse-effects";
-import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
 
-// Inconsolata — used for everything (links, content, nav)
-const inconsolata = Inconsolata({
-  variable: "--font-inconsolata",
-  subsets: ["latin"],
-});
+// The document must choose its first frame before the browser paints the homepage.
+const introScript = `(() => {
+  if ((location.pathname !== "/" && location.pathname !== "/index.html") ||
+      location.hash ||
+      performance.getEntriesByType("navigation")[0]?.type !== "navigate" ||
+      !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  try {
+    if (sessionStorage.getItem("portfolio-intro-seen")) return;
+    sessionStorage.setItem("portfolio-intro-seen", "1");
+  } catch {}
+  const root = document.documentElement;
+  root.dataset.homeIntro = "show";
+  setTimeout(() => {
+    if (root.dataset.homeIntro === "show") delete root.dataset.homeIntro;
+  }, 6000);
+})();`;
 
-const ubuntu = Ubuntu({
-  variable: "--font-ubuntu",
-  subsets: ["latin"],
-  weight: "400",
+const allo = localFont({
+  src: "../../node_modules/allo-font/fonts/webfonts/AlloVariable.woff2",
+  weight: "100 900",
+  display: "optional",
+  variable: "--font-allo",
 });
 
 export const metadata: Metadata = {
@@ -42,6 +51,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Frederick Vigilia" }],
   creator: "Frederick Vigilia",
+  icons: {
+    icon: { url: "/fred-avatar.jpeg", type: "image/jpeg", sizes: "128x128" },
+  },
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -75,23 +87,20 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inconsolata.variable} ${ubuntu.variable} h-full antialiased`}
+      className={`${allo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body>
-        <link rel="preload" as="image" href="/me.jpg" />
-        <link rel="preload" as="image" href="/image.jpeg" />
         <ThemeProvider
           attribute="data-theme"
-          defaultTheme="dark"
-          enableSystem={false}
+          defaultTheme="system"
+          enableSystem
         >
           <SoundProvider>
-            <MouseEffects interactionMode="wavy" duration={0.3}>
-              <Navbar />
-              {children}
-              <Footer />
-            </MouseEffects>
+            {children}
           </SoundProvider>
         </ThemeProvider>
       </body>

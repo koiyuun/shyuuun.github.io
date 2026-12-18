@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import Footer from "@/components/footer";
+import ReadingPage from "@/components/reading-page";
 import { SITE_URL } from "@/constants";
-import RollingLink from "@/components/rolling-link";
+import { featuredEssayDate } from "@/data/writing";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/use-ai-dont-get-used-by-ai`;
 
@@ -24,23 +25,13 @@ export const metadata: Metadata = {
 
 export default function BlogPostPage() {
   return (
-    <main className="pb-16">
-      <article className="container mt-12 sm:mt-16">
-        <div className="inline-flex items-center gap-2 text-sm text-foreground/60">
-          <ArrowLeft size={16} aria-hidden="true" />
-          <RollingLink
-            href="/blogs"
-            className="transition-colors hover:text-primary"
-          >
-            Go back
-          </RollingLink>
-        </div>
-
-        <header className="mt-10 border-b border-foreground/15 pb-8">
-          <time className="text-sm text-foreground/60" dateTime="2026-09-25">
-            September 25, 2026
+    <ReadingPage accent="yellow" className="pt-12 pb-16 sm:pt-16">
+      <article className="editorial-article">
+        <header className="border-b border-(--line) pb-8">
+          <time className="text-xs text-muted tabular-nums" dateTime={featuredEssayDate.iso}>
+            {featuredEssayDate.label}
           </time>
-          <h1 className="mt-3 max-w-3xl font-mono text-3xl font-medium leading-tight sm:text-5xl">
+          <h1 className="editorial-title mt-3">
             Use AI, Don’t Get Used by AI
           </h1>
           <div className="mt-4 flex items-center gap-2 text-sm">
@@ -55,10 +46,10 @@ export default function BlogPostPage() {
           </div>
         </header>
 
-        <div className="max-w-2xl pt-8 text-base leading-7">
+        <div className="editorial-prose pt-8">
           <p className="mb-4">During my previous job, my boss once told me:</p>
 
-          <blockquote className="my-8 border-l-4 border-primary pl-5 font-mono text-base leading-7 text-foreground/80">
+          <blockquote className="my-8 border-l-4 border-(--accent) pl-5 text-base leading-7 text-foreground/80">
             “No one is manually coding anymore.”
           </blockquote>
 
@@ -104,7 +95,7 @@ export default function BlogPostPage() {
 
           <p className="mb-4">But there was one thing I learned:</p>
 
-          <p className="mb-4 font-mono text-foreground">
+          <p className="mb-4 text-foreground">
             Don’t let AI do the thinking for you.
           </p>
 
@@ -130,13 +121,14 @@ export default function BlogPostPage() {
 
           <p className="mb-4 pt-4">Remember these words:</p>
 
-          <p className="mb-4 font-mono text-xl text-primary sm:text-2xl">
+          <p className="mb-4 text-xl text-foreground underline decoration-(--accent) decoration-2 underline-offset-4 sm:text-2xl">
             Use AI.
             <br />
             Don’t get used by AI.
           </p>
         </div>
       </article>
-    </main>
+      <Footer className="mt-12" />
+    </ReadingPage>
   );
 }

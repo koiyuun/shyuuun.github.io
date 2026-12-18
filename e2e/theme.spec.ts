@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Theme toggle", () => {
-	test("defaults to dark and toggles to light", async ({ page }) => {
+	test.use({ colorScheme: "dark" });
+
+	test("follows the system theme and toggles to light", async ({ page }) => {
 		await page.goto("/");
 
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

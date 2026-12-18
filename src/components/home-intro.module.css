@@ -1,0 +1,31 @@
+.overlay {
+  display: none;
+}
+
+:global(html:is([data-home-intro="show"], [data-home-intro="depart"])) .overlay {
+  display: grid;
+}
+
+:global(html:is([data-home-intro="show"], [data-home-intro="depart"])) .content {
+  visibility: hidden;
+}
+
+:global(html[data-home-intro="depart"]) .sourceAvatar,
+:global(html[data-home-intro="arrive"]) .destinationAvatar {
+  view-transition-name: var(--home-intro-avatar);
+}
+
+:global(html[data-home-intro="depart"]) .sourceName,
+:global(html[data-home-intro="arrive"]) .destinationName {
+  view-transition-name: var(--home-intro-name);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:active-view-transition-type(portfolio)) :is(.navigationAvatar, .destinationAvatar) {
+    view-transition-name: home-intro-avatar;
+  }
+
+  :global(html:active-view-transition-type(portfolio)) :is(.navigationName, .destinationName) {
+    view-transition-name: home-intro-name;
+  }
+}

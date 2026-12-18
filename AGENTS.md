@@ -4,11 +4,10 @@ Static-only Next.js (App Router) → static `out/`, GitHub Pages. `/projects` = 
 
 ## Static-only
 - Keep `output:"export"`. No API/route handlers, middleware, server actions, dynamic routes, runtime server features.
-- No request-dep rendering, cookies, headers, runtime data fetch.
 - Server components OK w/ static build-time inputs only.
 - `"use client"` only for browser: audio, theme hydration, pointer/animation/state, events.
 - Local checked-in assets. External URLs only for outbound links.
-- No CMS/backend/db/runtime source.
+- No CMS/backend/db source.
 
 ## Folders
 ```text
@@ -16,7 +15,6 @@ src/
   app/           globals.css · layout.tsx · page.tsx · projects/page.tsx
   components/
     providers/   sound-provider.tsx
-    sections/    hero.tsx · about-me.tsx · projects-preview.tsx · experience.tsx · contact.tsx
   data/          site.ts · projects.ts · experience.ts · social-links.ts
 public/
   images/  sounds/
@@ -51,6 +49,6 @@ npm run build
 With `/projects`: check out/index.html, out/projects/index.html, out/images/*, out/sounds/click.ogg. Serve `out/` statically; verify `/`+`/projects/` load + refresh, base-path assets, metadata/social images, theme hydration, pointer/DitherReveal/sound/mute, external links.
 
 ## Forbidden (search src/)
-No `use server`, `next/server`, `next/headers`, `cookies()`/`headers()`, API/route handlers, middleware, dynamic request params, request-dep server fetching.
+No `use server`, `next/server`, `next/headers`, `cookies()`/`headers()`, API/route handlers, middleware, dynamic request params
 
 Stay focused: structure + static contract only. No unrequested redesigns/copy/bugfixes.
