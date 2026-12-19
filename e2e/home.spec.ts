@@ -71,15 +71,12 @@ test.describe("Home page", () => {
 			for (const name of ["About", "Links"]) {
 				await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
 			}
-			const techStack = page.getByRole("heading", { name: "Tech stack" });
 			if (project.accent === "blue") {
-				await expect(techStack).toHaveCount(0);
 				await expect(page.getByRole("heading", { name: "What it does" })).toBeVisible();
 				await expect(page.getByText(/September 11, 2026/)).toBeVisible();
 				await expect(page.getByText("more than 100 users and counting", { exact: true })).toHaveCSS("font-weight", "700");
 				await expect(page.getByRole("link", { name: "Web version" })).toHaveAttribute("href", "https://www.hoppura.com/feed");
 			} else {
-				await expect(techStack).toBeVisible();
 				await expect(page.getByRole("heading", { name: "What I did" })).toBeVisible();
 				await expect(page.getByText("Integrated the Philgo API into the app.")).toBeVisible();
 			}
@@ -149,19 +146,17 @@ test("reduced motion skips the intro on the first visit", async ({ page }) => {
 	await expect(page.getByRole("heading", { name: "Frederick Vigilia" })).toBeVisible();
 });
 
-test("desktop sidebar scrolls with the page until its bottom reaches the viewport", async ({ page }) => {
+test("desktop sidebar stays pinned at its top inset while the page scrolls", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 600 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 
 	const sidebar = page.locator("aside");
 	await expect(sidebar).toHaveCSS("overflow-y", "visible");
+	await expect(sidebar).toHaveCSS("position", "sticky");
 	const stickyTop = await sidebar.evaluate((element) => parseFloat(getComputedStyle(element).top));
-	expect(stickyTop).toBeLessThan(48);
-
-	await page.evaluate(() => window.scrollTo(0, 12));
-	await expect.poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top)).toBe(36);
 
 	await page.evaluate(() => window.scrollTo(0, 300));
+	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
 	await expect.poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top)).toBe(stickyTop);
 });

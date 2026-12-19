@@ -3,6 +3,7 @@ import Image from "next/image";
 import Footer from "@/components/footer";
 import ReadingPage from "@/components/reading-page";
 import { SITE_URL } from "@/constants";
+import { siteIdentity } from "@/data/site";
 import { featuredEssayDate } from "@/data/writing";
 
 const articleUrl = `${SITE_URL.replace(/\/$/, "")}/blogs/use-ai-dont-get-used-by-ai`;
@@ -36,13 +37,13 @@ export default function BlogPostPage() {
           </h1>
           <div className="mt-4 flex items-center gap-2 text-sm">
             <Image
-              src="/me.jpg"
-              alt="Frederick Vigilia"
+              src={siteIdentity.avatar}
+              alt=""
               width={24}
               height={24}
               className="h-6 w-6 rounded-full object-cover"
             />
-            <span>Frederick Vigilia</span>
+            <span>{siteIdentity.name}</span>
           </div>
         </header>
 

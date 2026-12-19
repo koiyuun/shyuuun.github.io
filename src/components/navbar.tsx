@@ -6,7 +6,7 @@ import introStyles from "./home-intro.module.css";
 
 const navigation = [
   { label: "work", href: "/projects", color: "blue" },
-  { label: "writing", href: "/blogs/", color: "yellow" },
+  { label: "writing", href: "/#writing", color: "yellow" },
   { label: "contact", href: "/", color: "teal" },
 ] as const;
 

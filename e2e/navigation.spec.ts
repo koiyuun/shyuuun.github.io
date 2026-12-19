@@ -31,9 +31,13 @@ test.describe("Navigation and routes", () => {
 		).toBeVisible();
 		const miscellaneous = page.getByRole("region", { name: "Miscellaneous" });
 		await expect(miscellaneous.getByRole("button", { name: "PowerWise" })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Re-Bling" })).toHaveAttribute("href", "https://rebling.kr/");
+		await expect(page.getByRole("link", { name: "Re-Bling" })).toHaveAttribute("href", "/projects/rebling");
 		await page.getByRole("button", { name: "iExplore" }).click();
 		await expect(page.getByRole("dialog", { name: "iExplore" })).toBeVisible();
+		await page.goto("/projects");
+		await page.getByRole("link", { name: "Re-Bling" }).click();
+		await expect(page).toHaveURL("/projects/rebling");
+		await expect(page.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://rebling.kr/");
 	});
 
 	test("the export omits the gear and blog index pages", () => {
@@ -48,8 +52,9 @@ test.describe("Navigation and routes", () => {
 		await page.locator("#writing").getByRole("link").click();
 		await expect(page).toHaveURL(/\/blogs\/use-ai-dont-get-used-by-ai$/);
 		await expect(page.getByRole("heading", { name: "Use AI, Don’t Get Used by AI" })).toBeVisible();
-		await page.getByRole("link", { name: "Back to home" }).click();
+		await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "writing" }).click();
 		await expect(page).toHaveURL("/#writing");
+		await expect(page.locator("#writing")).toBeInViewport();
 	});
 
 	test("/sitemap.xml lists the site routes", async ({ request }) => {
@@ -64,6 +69,7 @@ test.describe("Navigation and routes", () => {
 			"https://kokutaro.dev/projects",
 			"https://kokutaro.dev/projects/hoppura",
 			"https://kokutaro.dev/projects/philgo",
+			"https://kokutaro.dev/projects/rebling",
 			"https://kokutaro.dev/blogs/use-ai-dont-get-used-by-ai",
 		]) {
 			expect(body).toContain(`<loc>${url}</loc>`);
@@ -73,7 +79,7 @@ test.describe("Navigation and routes", () => {
 });
 
 test.describe("Static export integrity", () => {
-	for (const path of ["/", "/projects", "/projects/hoppura", "/projects/philgo", "/blogs/use-ai-dont-get-used-by-ai"]) {
+	for (const path of ["/", "/projects", "/projects/hoppura", "/projects/philgo", "/projects/rebling", "/blogs/use-ai-dont-get-used-by-ai"]) {
 		test(`${path} loads without JS errors or broken same-origin requests`, async ({
 			page,
 		}) => {
