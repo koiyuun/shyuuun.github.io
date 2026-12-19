@@ -1,44 +1,12 @@
-import Image from "next/image";
+import { SoundToggleButton, ThemeToggleButton } from "./appearance-controls";
 
-export default function Footer() {
-  const images = [
-    {
-      src: "/88/1.gif",
-      alt: "1 gif",
-    },
-    {
-      src: "/88/anime.gif",
-      alt: "anime gif",
-    },
-    {
-      src: "/88/archlinux.gif",
-      alt: "archlinux gif",
-    },
-    {
-      src: "/88/bikobatanari.gif",
-      alt: "bikobatanari gif",
-    },
-    {
-      src: "/88/gameboy.png",
-      alt: "gameboy png",
-    },
-  ];
-
+export default function Footer({ className = "container pb-10" }: { className?: string }) {
   return (
-    <footer className="container border-t border-foreground/15 py-8 text-center text-xs text-foreground/50">
-      <div className="flex flex-wrap justify-center gap-4 mb-4">
-        {images.map((image, index) => (
-          <Image
-            key={image.alt + index}
-            src={image.src}
-            alt={image.alt}
-            width={88}
-            height={31}
-            className="old-school-btns"
-          />
-        ))}
+    <footer className={className} role="contentinfo" aria-label="Site footer">
+      <div className="flex items-center justify-end gap-3 border-t border-(--line) pt-4">
+        <ThemeToggleButton />
+        <SoundToggleButton />
       </div>
-      <p>© 2026 Frederick Vigilia.</p>
     </footer>
   );
 }

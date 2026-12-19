@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/constants";
+import { hoppura, philgo, reBling } from "@/data/projects";
 
 export const dynamic = "force-static";
 
@@ -20,21 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    {
-      url: `${domain}/gear`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${domain}/blogs`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+    { url: `${domain}${hoppura.path}` },
+    { url: `${domain}${philgo.path}` },
+    { url: `${domain}${reBling.path}` },
     {
       url: `${domain}/blogs/use-ai-dont-get-used-by-ai`,
-      lastModified: now,
+      lastModified: "2026-09-25",
       changeFrequency: "yearly",
       priority: 0.5,
     },

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import RollingLink from "./rolling-link";
+import SoundLink from "./sound-link";
 import { useSound } from "./hooks/use-sound";
 
 export type ItemLink = {
@@ -23,6 +23,7 @@ export type Item = {
 type ItemsProps = {
   items: Item[];
   className?: string;
+  anchorRows?: boolean;
 };
 
 type ListItemProps = Omit<Item, "id">;
@@ -41,7 +42,7 @@ function ListItem({
   const isClickable = !hasSingleLink && !links?.length && !!onClick;
 
   const body = (
-    <div className="group flex w-full flex-col justify-between gap-4 rounded border border-transparent px-4 py-4 transition-all duration-300 hover:border-white/25 hover:bg-card sm:flex-row sm:px-5">
+    <div className="project-list-row group flex w-full flex-col justify-between gap-2 rounded-(--r-s) px-3 py-2.5 sm:flex-row sm:gap-4">
       <h2 className="flex-1 font-mono text-base font-bold transition-colors group-hover:text-primary sm:text-lg">
         {name}
       </h2>
@@ -55,15 +56,15 @@ function ListItem({
             />
             <div className="flex flex-wrap gap-2">
               {links.map((link) => (
-                <RollingLink
+                <SoundLink
                   key={link.href}
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs hover:text-primary"
+                  className="text-xs no-underline hover:text-primary"
                 >
                   {link.label ?? link.href}
-                </RollingLink>
+                </SoundLink>
               ))}
             </div>
           </div>
@@ -124,17 +125,20 @@ function ListItem({
   return body;
 }
 
-export default function Items({ items, className }: ItemsProps) {
+export default function Items({ items, className, anchorRows }: ItemsProps) {
   return (
     <div className={`flex flex-col ${className ?? "gap-4"}`}>
       {items.map((item, index) => {
         const { id, ...itemProps } = item;
 
         return (
-          <ListItem
+          <div
             key={id ?? item.href ?? `${item.name}-${index}`}
-            {...itemProps}
-          />
+            id={anchorRows ? id : undefined}
+            className="scroll-mt-6"
+          >
+            <ListItem {...itemProps} />
+          </div>
         );
       })}
     </div>

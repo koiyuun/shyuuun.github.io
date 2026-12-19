@@ -1,128 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import FeaturedProjectItem from "@/components/featured-project-item";
-import Items from "@/components/items";
+import Card from "@/components/card";
+import Footer from "@/components/footer";
+import PageHeader from "@/components/navbar";
 import ProjectModal from "@/components/project-modal";
-import Section from "@/components/section";
-
-const projects = [
-  {
-    name: "Philgo",
-    description:
-      "Largest korean community app in the Philippines for residents, travelers, job seekers, etc.",
-    links: [
-      { label: "Web version", href: "https://philgo.com" },
-      {
-        label: "iOS version",
-        href: "https://apps.apple.com/us/app/philgo/id1480215987",
-      },
-      {
-        label: "Android version",
-        href: "https://play.google.com/store/apps/details?id=com.withcenter.philgo&hl=en",
-      },
-    ],
-  },
-
-  {
-    name: "Re-Bling",
-    description: "A reverse luxury auction website",
-    href: "https://rebling.kr/",
-  },
-  {
-    name: "Lost in Bytes",
-    description: "Gaming blog that features game news, reviews, and guides.",
-    href: "https://lostinbytes.com",
-  },
-  {
-    name: "iExplore",
-    description:
-      "An mobile app that generates itinerary using Gemini AI, a travel planner, and showcase the places in Manila, Philippines",
-    screenshots: [
-      "/projects/iexplore-1.webp",
-      "/projects/iexplore-2.webp",
-      "/projects/iexplore-3.webp",
-      "/projects/iexplore-4.webp",
-      "/projects/iexplore-5.webp",
-      "/projects/iexplore-6.webp",
-    ],
-  },
-  {
-    name: "PowerWise",
-    description:
-      "An energy monitoring app that tracks power consumption in real time and surfaces cost-saving insights across devices.",
-    screenshots: [
-      "/projects/powerwise-1.webp",
-      "/projects/powerwise-2.webp",
-      "/projects/powerwise-3.webp",
-      "/projects/powerwise-4.webp",
-      "/projects/powerwise-5.webp",
-      "/projects/powerwise-6.webp",
-    ],
-  },
-  {
-    name: "Lending Management",
-    description: "Loan management web app",
-    overview:
-      "A web app that handles lending operations end to end — borrower onboarding, loan applications, repayment schedules, and payment tracking. An admin dashboard manages the loan portfolio, with due-date alerts and arrears tracking.",
-    screenshots: [
-      "/projects/lending-1.webp",
-      "/projects/lending-2.webp",
-      "/projects/lending-3.webp",
-      "/projects/lending-4.webp",
-      "/projects/lending-5.webp",
-      "/projects/lending-6.webp",
-    ],
-  },
-  {
-    name: "Condo Management",
-    description: "Room occupancy tracker for condo buildings",
-    overview:
-      "A web app for residential buildings that shows real-time room occupancy per unit. Staff can see at a glance which rooms are occupied or free, manage tenant check-ins and check-outs, and track reservations and unit availability.",
-    screenshots: [
-      "/projects/condo-1.webp",
-      "/projects/condo-2.webp",
-      "/projects/condo-3.webp",
-    ],
-  },
-];
+import ProjectCard from "@/components/project-card";
+import { hoppura, iExplore, philgo, powerWise, reBling } from "@/data/projects";
 
 export default function ProjectsPage() {
-  const [selected, setSelected] = useState<(typeof projects)[number] | null>(
-    null,
-  );
+  const [selected, setSelected] = useState<typeof iExplore | null>(null);
 
   return (
-    <main className="pb-16">
-      <Section>
-        <h1 className="font-mono text-4xl font-medium mb-4">Projects</h1>
-        <p className="mb-4">
-          Projects I&apos;ve worked on throughout my developer journey
-        </p>
+    <div className="[--container-max-w:1200px]">
+      <PageHeader current="work" />
+      <main className="pb-16">
+        <div className="container content-block">
+          <h1 className="editorial-title mb-4">Projects</h1>
+          <p className="mb-4">
+            Projects I&apos;ve worked on throughout my developer journey
+          </p>
 
-        <FeaturedProjectItem
-          name="Hoppura: Cosplay Community"
-          description="A cosplay community app that allows cosplay to share their work and connect to our cosplayers in the world."
-          src="/projects/hoppura-icon.jpg"
-          alt="Hoppura app screenshot"
-          googlePlayUrl="https://play.google.com/store/apps/details?id=com.kokutaro.hoppura"
-        />
+          <div className="grid gap-3.5 sm:grid-cols-4">
+            <div id={hoppura.id} className="min-w-0 scroll-mt-6 sm:col-span-3">
+              <ProjectCard project={hoppura} heading="h2" />
+            </div>
+            <div id={philgo.id} className="min-w-0 scroll-mt-6">
+              <ProjectCard project={philgo} heading="h2" />
+            </div>
+            <div id={iExplore.id} className="min-w-0 scroll-mt-6 sm:col-span-2">
+              <Card
+                projectId={iExplore.id}
+                accent="orange"
+                src={iExplore.screenshots[0]}
+                alt=""
+                onOpen={() => setSelected(iExplore)}
+              >
+                <h2 id={`${iExplore.id}-title`} className="text-[30px] leading-none font-extrabold tracking-tight">{iExplore.name}</h2>
+                <p className="mt-1">{iExplore.description}</p>
+              </Card>
+            </div>
+            <div id={reBling.id} className="min-w-0 scroll-mt-6 sm:col-span-2">
+              <ProjectCard project={reBling} heading="h2" />
+            </div>
+          </div>
 
-        <Items
-          className="mt-4 gap-4"
-          items={projects.map((project) => ({
-            ...project,
-            id: project.name,
-            target: project.href ? ("_blank" as const) : undefined,
-            onClick:
-              project.href || project.links?.length
-                ? undefined
-                : () => setSelected(project),
-          }))}
-        />
-      </Section>
+          <section className="mt-10" aria-labelledby="miscellaneous-heading">
+            <h2 id="miscellaneous-heading" className="content-heading">Miscellaneous</h2>
+            <div id={powerWise.id} className="max-w-sm scroll-mt-6">
+              <Card projectId={powerWise.id} onOpen={() => setSelected(powerWise)}>
+                <h3 id={`${powerWise.id}-title`} className="text-[22px] leading-tight font-bold tracking-tight">{powerWise.name}</h3>
+                <p className="mt-1">{powerWise.description}</p>
+              </Card>
+            </div>
+          </section>
+        </div>
 
-      <ProjectModal project={selected} onClose={() => setSelected(null)} />
-    </main>
+        <ProjectModal project={selected} onClose={() => setSelected(null)} />
+      </main>
+      <Footer />
+    </div>
   );
 }

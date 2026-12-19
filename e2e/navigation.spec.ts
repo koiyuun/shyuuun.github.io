@@ -1,61 +1,23 @@
 import { test, expect } from "@playwright/test";
+import { existsSync } from "node:fs";
 
 const ORIGIN = "http://localhost:4173";
 
 test.describe("Navigation and routes", () => {
-	test("nav links scroll to their sections", async ({ page }) => {
+	test("intro link scrolls to selected projects", async ({ page }) => {
 		await page.goto("/");
 
-		await page.getByRole("link", { name: "Experience" }).click();
-		await expect(page).toHaveURL(/#experience/);
-		await expect(page.locator("#experience")).toBeInViewport();
-
-		await page.getByRole("link", { name: "Projects", exact: true }).click();
+		await page.getByRole("link", { name: "build web and mobile apps" }).click();
 		await expect(page).toHaveURL(/#projects/);
 		await expect(page.locator("#projects")).toBeInViewport();
 
-		await page.getByRole("link", { name: "Contact" }).click();
-		await expect(page).toHaveURL(/#contact/);
-		await expect(page.locator("#contact")).toBeInViewport();
-
-		await page.getByRole("link", { name: "My Gear" }).click();
-		await expect(page).toHaveURL(/\/gear/);
 	});
 
-	test("brand logo returns to the homepage", async ({ page }) => {
+	test("footer contains controls without links", async ({ page }) => {
 		await page.goto("/");
-		await page.getByRole("link", { name: "kokutaro.dev" }).click();
-		await expect(page).toHaveURL("/");
-	});
-
-	test("renders footer copyright and 88 buttons", async ({ page }) => {
-		await page.goto("/");
-		await expect(
-			page.getByText("© 2026 Frederick Vigilia."),
-		).toBeVisible();
-
-		const buttonAlts = [
-			"1 gif",
-			"anime gif",
-			"archlinux gif",
-			"bikobatanari gif",
-			"gameboy png",
-		];
-		for (const alt of buttonAlts) {
-			const img = page.getByAltText(alt);
-			await expect(img).toBeVisible();
-			await expect
-				.poll(
-					() =>
-						img.evaluate(
-							(el) =>
-								(el as HTMLImageElement).complete &&
-								(el as HTMLImageElement).naturalWidth > 0,
-						),
-					{ timeout: 5_000 },
-				)
-				.toBe(true);
-		}
+		const footer = page.getByRole("contentinfo");
+		await expect(footer.getByRole("button")).toHaveCount(2);
+		await expect(footer.getByRole("link")).toHaveCount(0);
 	});
 
 	test("/projects loads", async ({ page }) => {
@@ -67,39 +29,27 @@ test.describe("Navigation and routes", () => {
 		await expect(
 			page.getByRole("heading", { name: "Hoppura: Cosplay Community" }),
 		).toBeVisible();
+		const miscellaneous = page.getByRole("region", { name: "Miscellaneous" });
+		await expect(miscellaneous.getByRole("button", { name: "PowerWise" })).toBeVisible();
+		await expect(page.getByRole("link", { name: "Re-Bling" })).toHaveAttribute("href", "https://rebling.kr/");
+		await page.getByRole("button", { name: "iExplore" }).click();
+		await expect(page.getByRole("dialog", { name: "iExplore" })).toBeVisible();
 	});
 
-	test("/gear loads and lists gear cards", async ({ page }) => {
-		await page.goto("/gear");
-		await expect(
-			page.getByRole("heading", { name: "My Gear" }),
-		).toBeVisible();
-		for (const name of [
-			"MacBook Air M1",
-			"UGREEN Uno 6-in-1 Hub (Violet)",
-			"ASUS TUF VG279QE5A",
-			"Gen 75 Elecfox Keyboard",
-			"Rakk Alti Mouse",
-			"Hand-built 60% Ortholinear Keyboard",
-		]) {
-			await expect(page.getByRole("heading", { name })).toBeVisible();
+	test("the export omits the gear and blog index pages", () => {
+		for (const path of ["gear", "blogs"]) {
+			expect(existsSync(`out/${path}.html`)).toBe(false);
+			expect(existsSync(`out/${path}/index.html`)).toBe(false);
 		}
 	});
 
-	test("/blogs loads and links to the article", async ({ page }) => {
-		await page.goto("/blogs");
-		await expect(page.getByRole("heading", { name: "Blogs" })).toBeVisible();
-
-		await page
-			.getByRole("link", { name: "Use AI, Don’t Get Used by AI" })
-			.click();
+	test("the first article is accessible directly from the homepage", async ({ page }) => {
+		await page.goto("/");
+		await page.locator("#writing").getByRole("link").click();
 		await expect(page).toHaveURL(/\/blogs\/use-ai-dont-get-used-by-ai$/);
-		await expect(
-			page.getByRole("heading", { name: "Use AI, Don’t Get Used by AI" }),
-		).toBeVisible();
-		await expect(
-			page.getByText("Don’t let AI do the thinking for you."),
-		).toBeVisible();
+		await expect(page.getByRole("heading", { name: "Use AI, Don’t Get Used by AI" })).toBeVisible();
+		await page.getByRole("link", { name: "Back to home" }).click();
+		await expect(page).toHaveURL("/#writing");
 	});
 
 	test("/sitemap.xml lists the site routes", async ({ request }) => {
@@ -112,34 +62,30 @@ test.describe("Navigation and routes", () => {
 		for (const url of [
 			"https://kokutaro.dev/",
 			"https://kokutaro.dev/projects",
-			"https://kokutaro.dev/gear",
-			"https://kokutaro.dev/blogs",
+			"https://kokutaro.dev/projects/hoppura",
+			"https://kokutaro.dev/projects/philgo",
 			"https://kokutaro.dev/blogs/use-ai-dont-get-used-by-ai",
 		]) {
 			expect(body).toContain(`<loc>${url}</loc>`);
 		}
+		expect(body).not.toMatch(/\/(?:gear|blogs)<\/loc>/);
 	});
 });
 
 test.describe("Static export integrity", () => {
-	for (const path of [
-		"/",
-		"/projects",
-		"/gear",
-		"/blogs",
-		"/blogs/use-ai-dont-get-used-by-ai",
-	]) {
+	for (const path of ["/", "/projects", "/projects/hoppura", "/projects/philgo", "/blogs/use-ai-dont-get-used-by-ai"]) {
 		test(`${path} loads without JS errors or broken same-origin requests`, async ({
 			page,
 		}) => {
-			// Pending asset the owner is adding; treat its 404 as known for now.
-			const allowedMissing =
-				path === "/gear" ? new Set([`${ORIGIN}/custom_keeb.webp`]) : null;
-
 			const problems: string[] = [];
 			page.on("pageerror", (err) =>
 				problems.push(`pageerror: ${err.message}`),
 			);
+			page.on("console", (message) => {
+				if (message.type() === "error" && /hydrati|hydrated/i.test(message.text())) {
+					problems.push(message.text());
+				}
+			});
 			page.on("response", (res) => {
 				if (
 					res.status() >= 400 &&
@@ -151,17 +97,21 @@ test.describe("Static export integrity", () => {
 
 			await page.goto(path);
 			await expect(page.locator("main")).toBeVisible();
+			if (path !== "/") {
+				await expect(page.getByRole("banner")).toHaveCSS("max-width", "1200px");
+			}
+			if (path.startsWith("/blogs/")) {
+				await expect(page.getByRole("main")).toHaveCSS("max-width", "832px");
+				const quote = page.locator("blockquote");
+				const selection = await quote.evaluate(
+					(element) => getComputedStyle(element, "::selection").backgroundColor,
+				);
+				await expect(quote).toHaveCSS("border-left-color", selection);
+			}
 			// Let deferred loads (sounds, images) settle before asserting.
 			await page.waitForTimeout(1500);
 
-			const blocking = problems.filter((problem) => {
-				if (allowedMissing && problem.startsWith("404 ")) {
-					const url = problem.slice("404 ".length);
-					if (allowedMissing.has(url)) return false;
-				}
-				return true;
-			});
-			expect(blocking).toEqual([]);
+			expect(problems).toEqual([]);
 		});
 	}
 });

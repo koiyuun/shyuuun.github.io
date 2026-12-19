@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const routes = ["/", "/projects", "/gear"];
+const routes = ["/", "/projects"];
 
 const viewports = [
 	{ name: "desktop", size: { width: 1280, height: 720 } },
